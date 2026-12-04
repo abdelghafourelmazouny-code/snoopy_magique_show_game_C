@@ -1,6 +1,6 @@
 # La revanche de Snoopy
 
-Jeu console en C99, développé pour un projet d'équipe ECE ING3. Le rendu utilise des caractères ASCII pour rester lisible dans les terminaux Windows et Linux.
+Jeu console en C99.Le rendu utilise des caractères ASCII pour rester lisible dans les terminaux Windows et Linux.
 
 ## Compilation et lancement
 
@@ -71,10 +71,10 @@ Les scores sont enregistrés dans `data/scores.txt` au format `nom|score`, trié
 
 Les quatre coins restent accessibles par le bord du plateau ; le chemin proposé ci-dessous évite les obstacles centraux. Il faut ajuster le rythme pour éviter les trajectoires des balles.
 
-1. **Niveau 1 — Membre A :** initiation, blocs invincibles et une balle. Depuis le départ, rejoindre le bord supérieur par une ligne libre, prendre les deux oiseaux du haut, longer le bord droit jusqu'en bas, puis le bord inférieur jusqu'au dernier oiseau.
-2. **Niveau 2 — Membre B :** introduction des blocs poussables. Le même trajet périphérique évite les blocs ; pour les tester, pousser un bloc vers une case vide puis ne pas tenter de le repousser dans la même direction.
-3. **Niveau 3 — Membre C :** blocs cassables et pièges au centre. Rester sur la périphérie permet de récupérer les oiseaux sans casser de bloc ni toucher les pièges.
-4. **Niveau 4 — Membre D :** deux balles, flèches et blocs temporaires au centre. Le trajet périphérique évite ces blocs ; attendre une fenêtre sûre avant de traverser une case parcourue par une balle.
+1. **Niveau 1 — :** initiation, blocs invincibles et une balle. Depuis le départ, rejoindre le bord supérieur par une ligne libre, prendre les deux oiseaux du haut, longer le bord droit jusqu'en bas, puis le bord inférieur jusqu'au dernier oiseau.
+2. **Niveau 2 —  :** introduction des blocs poussables. Le même trajet périphérique évite les blocs ; pour les tester, pousser un bloc vers une case vide puis ne pas tenter de le repousser dans la même direction.
+3. **Niveau 3 — :** blocs cassables et pièges au centre. Rester sur la périphérie permet de récupérer les oiseaux sans casser de bloc ni toucher les pièges.
+4. **Niveau 4 —  :** deux balles, flèches et blocs temporaires au centre. Le trajet périphérique évite ces blocs ; attendre une fenêtre sûre avant de traverser une case parcourue par une balle.
 
 La difficulté croît par l'ajout des types de blocs et du nombre de balles ; les membres peuvent échanger leurs niveaux pour revue et test.
 
