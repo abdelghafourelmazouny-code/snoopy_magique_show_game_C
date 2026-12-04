@@ -1,0 +1,5 @@
+/snoopy
+/tests/test_core
+/src/*.o
+/data/scores.txt
+/saves/*.sav

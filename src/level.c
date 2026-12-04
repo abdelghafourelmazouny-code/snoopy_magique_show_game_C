@@ -1,0 +1,173 @@
+#include "level.h"
+
+#include <stdio.h>
+#include <string.h>
+
+static int est_dans_plateau(int x, int y)
+{
+    return x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES;
+}
+
+int chemin_niveau(int numero, char *buffer, size_t taille)
+{
+    int longueur;
+
+    if (buffer == NULL || taille == 0U || numero < 1 || numero > NB_NIVEAUX) {
+        return 0;
+    }
+    longueur = snprintf(buffer, taille, "levels/niveau%d.txt", numero);
+    return longueur >= 0 && (size_t)longueur < taille;
+}
+
+int charger_niveau(const char *fichier, Niveau *n)
+{
+    FILE *flux;
+    char ligne[256];
+    Niveau charge;
+    int lignePlateau = 0;
+    int joueurTrouve = 0;
+    int oiseaux = 0;
+    int y;
+
+    if (fichier == NULL || n == NULL) {
+        return 0;
+    }
+    flux = fopen(fichier, "r");
+    if (flux == NULL) {
+        return 0;
+    }
+    memset(&charge, 0, sizeof(charge));
+    for (y = 0; y < NB_LIGNES; ++y) {
+        int x;
+
+        for (x = 0; x < NB_COLONNES; ++x) {
+            charge.directionsFleches[y][x] = DIR_DROITE;
+        }
+    }
+
+    while (fgets(ligne, sizeof(ligne), flux) != NULL) {
+        size_t longueur = strlen(ligne);
+        size_t i;
+        int estLignePlateau = 1;
+
+        while (longueur > 0U &&
+               (ligne[longueur - 1U] == '\n' || ligne[longueur - 1U] == '\r')) {
+            ligne[--longueur] = '\0';
+        }
+        if (longueur == 0U) {
+            continue;
+        }
+        for (i = 0; i < longueur; ++i) {
+            if (ligne[i] < '0' || ligne[i] > '9') {
+                estLignePlateau = 0;
+                break;
+            }
+        }
+        if (estLignePlateau != 0) {
+            if (longueur != NB_COLONNES || lignePlateau >= NB_LIGNES) {
+                (void)fclose(flux);
+                return 0;
+            }
+            for (i = 0; i < NB_COLONNES; ++i) {
+                int valeur = ligne[i] - '0';
+                int x = (int)i;
+                int yCourant = lignePlateau;
+
+                if (valeur == SNOOPY) {
+                    if (joueurTrouve != 0) {
+                        (void)fclose(flux);
+                        return 0;
+                    }
+                    charge.departJoueur.x = x;
+                    charge.departJoueur.y = yCourant;
+                    joueurTrouve = 1;
+                    valeur = VIDE;
+                } else if (valeur == BALLE) {
+                    if (charge.nbBalles >= MAX_BALLES) {
+                        (void)fclose(flux);
+                        return 0;
+                    }
+                    charge.balles[charge.nbBalles].pos.x = x;
+                    charge.balles[charge.nbBalles].pos.y = yCourant;
+                    charge.balles[charge.nbBalles].dx =
+                        charge.nbBalles == 0 ? 1 : -1;
+                    charge.balles[charge.nbBalles].dy = 1;
+                    ++charge.nbBalles;
+                    valeur = VIDE;
+                } else if (valeur == OISEAU) {
+                    ++oiseaux;
+                }
+                charge.plateau[yCourant][x] = valeur;
+            }
+            ++lignePlateau;
+            continue;
+        }
+        if (lignePlateau != NB_LIGNES) {
+            (void)fclose(flux);
+            return 0;
+        }
+        {
+            int x;
+            int yMeta;
+            char orientation;
+            char surplus;
+
+            if (sscanf(ligne, "F %d %d %c %c", &x, &yMeta, &orientation, &surplus) != 3 ||
+                !est_dans_plateau(x, yMeta) ||
+                charge.plateau[yMeta][x] != BLOC_FLECHE) {
+                (void)fclose(flux);
+                return 0;
+            }
+            switch (orientation) {
+            case 'U': charge.directionsFleches[yMeta][x] = DIR_HAUT; break;
+            case 'D': charge.directionsFleches[yMeta][x] = DIR_BAS; break;
+            case 'L': charge.directionsFleches[yMeta][x] = DIR_GAUCHE; break;
+            case 'R': charge.directionsFleches[yMeta][x] = DIR_DROITE; break;
+            default:
+                (void)fclose(flux);
+                return 0;
+            }
+        }
+    }
+    {
+        int lectureValide = ferror(flux) == 0;
+        int fermetureValide = fclose(flux) == 0;
+
+        if (lectureValide == 0 || fermetureValide == 0 ||
+            lignePlateau != NB_LIGNES || joueurTrouve == 0 ||
+            charge.nbBalles < 1 || oiseaux != 4) {
+            return 0;
+        }
+    }
+    if (charge.plateau[0][0] != OISEAU ||
+        charge.plateau[0][NB_COLONNES - 1] != OISEAU ||
+        charge.plateau[NB_LIGNES - 1][0] != OISEAU ||
+        charge.plateau[NB_LIGNES - 1][NB_COLONNES - 1] != OISEAU) {
+        return 0;
+    }
+    charge.oiseauxRestants = oiseaux;
+    *n = charge;
+    return 1;
+}
+
+int reinitialiser_niveau(int numero, Niveau *n, Joueur *j)
+{
+    char chemin[64];
+
+    if (n == NULL || j == NULL || chemin_niveau(numero, chemin, sizeof(chemin)) == 0 ||
+        charger_niveau(chemin, n) == 0) {
+        return 0;
+    }
+    n->numero = numero;
+    j->pos = n->departJoueur;
+    j->oiseauxRecuperes = 0;
+    j->invincible = 0;
+    j->direction = DIR_BAS;
+    return 1;
+}
+
+int niveau_resolu(const Niveau *n, const Joueur *j)
+{
+    return n != NULL && j != NULL && n->oiseauxRestants == 0 &&
+           j->oiseauxRecuperes == 4;
+}
