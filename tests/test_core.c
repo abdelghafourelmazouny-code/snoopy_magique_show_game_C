@@ -26,6 +26,11 @@ static void tester_chargement_niveaux(void)
         assert(niveau.plateau[NB_LIGNES - 1][0] == OISEAU);
         assert(niveau.plateau[NB_LIGNES - 1][NB_COLONNES - 1] == OISEAU);
         assert(niveau.nbBalles == (numero == 4 ? 2 : 1));
+        assert(niveau.balles[0].pos.x == 0 && niveau.balles[0].pos.y == 0);
+        if (numero == 4) {
+            assert(niveau.balles[1].pos.x == NB_COLONNES - 1);
+            assert(niveau.balles[1].pos.y == NB_LIGNES - 1);
+        }
     }
 }
 

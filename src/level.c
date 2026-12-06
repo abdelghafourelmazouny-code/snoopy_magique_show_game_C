@@ -8,6 +8,22 @@ static int est_dans_plateau(int x, int y)
     return x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES;
 }
 
+static int ajouter_balle(Niveau *n, int x, int y)
+{
+    Balle *balle;
+
+    if (n->nbBalles >= MAX_BALLES) {
+        return 0;
+    }
+    balle = &n->balles[n->nbBalles];
+    balle->pos.x = x;
+    balle->pos.y = y;
+    balle->dx = n->nbBalles == 0 ? 1 : -1;
+    balle->dy = 1;
+    ++n->nbBalles;
+    return 1;
+}
+
 int chemin_niveau(int numero, char *buffer, size_t taille)
 {
     int longueur;
@@ -83,16 +99,10 @@ int charger_niveau(const char *fichier, Niveau *n)
                     joueurTrouve = 1;
                     valeur = VIDE;
                 } else if (valeur == BALLE) {
-                    if (charge.nbBalles >= MAX_BALLES) {
+                    if (ajouter_balle(&charge, x, yCourant) == 0) {
                         (void)fclose(flux);
                         return 0;
                     }
-                    charge.balles[charge.nbBalles].pos.x = x;
-                    charge.balles[charge.nbBalles].pos.y = yCourant;
-                    charge.balles[charge.nbBalles].dx =
-                        charge.nbBalles == 0 ? 1 : -1;
-                    charge.balles[charge.nbBalles].dy = 1;
-                    ++charge.nbBalles;
                     valeur = VIDE;
                 } else if (valeur == OISEAU) {
                     ++oiseaux;
@@ -109,23 +119,39 @@ int charger_niveau(const char *fichier, Niveau *n)
         {
             int x;
             int yMeta;
-            char orientation;
+            char type;
             char surplus;
 
-            if (sscanf(ligne, "F %d %d %c %c", &x, &yMeta, &orientation, &surplus) != 3 ||
-                !est_dans_plateau(x, yMeta) ||
-                charge.plateau[yMeta][x] != BLOC_FLECHE) {
+            if (sscanf(ligne, "%c", &type) != 1) {
                 (void)fclose(flux);
                 return 0;
             }
-            switch (orientation) {
-            case 'U': charge.directionsFleches[yMeta][x] = DIR_HAUT; break;
-            case 'D': charge.directionsFleches[yMeta][x] = DIR_BAS; break;
-            case 'L': charge.directionsFleches[yMeta][x] = DIR_GAUCHE; break;
-            case 'R': charge.directionsFleches[yMeta][x] = DIR_DROITE; break;
-            default:
-                (void)fclose(flux);
-                return 0;
+            if (type == 'B') {
+                if (sscanf(ligne, "B %d %d %c", &x, &yMeta, &surplus) != 2 ||
+                    !est_dans_plateau(x, yMeta) ||
+                    ajouter_balle(&charge, x, yMeta) == 0) {
+                    (void)fclose(flux);
+                    return 0;
+                }
+            } else {
+                char orientation;
+
+                if (sscanf(ligne, "F %d %d %c %c", &x, &yMeta, &orientation,
+                           &surplus) != 3 ||
+                    !est_dans_plateau(x, yMeta) ||
+                    charge.plateau[yMeta][x] != BLOC_FLECHE) {
+                    (void)fclose(flux);
+                    return 0;
+                }
+                switch (orientation) {
+                case 'U': charge.directionsFleches[yMeta][x] = DIR_HAUT; break;
+                case 'D': charge.directionsFleches[yMeta][x] = DIR_BAS; break;
+                case 'L': charge.directionsFleches[yMeta][x] = DIR_GAUCHE; break;
+                case 'R': charge.directionsFleches[yMeta][x] = DIR_DROITE; break;
+                default:
+                    (void)fclose(flux);
+                    return 0;
+                }
             }
         }
     }
