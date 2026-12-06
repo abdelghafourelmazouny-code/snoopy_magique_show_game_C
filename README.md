@@ -28,7 +28,39 @@ Sous Windows, le projet peut être importé dans Code::Blocks en ajoutant tous l
 - Menu : touches `1` à `6`.
 
 Le choix des flèches pour le déplacement réserve `S` à la sauvegarde, conformément au cahier des charges qui utilise également `S` dans l'exemple ZQSD.
-Une partie commence avec 3 vies ; chaque niveau dure au plus 120 secondes. Les balles avancent toutes les 250 ms et les blocs temporaires changent d'état toutes les 3 secondes. Les mots de passe sont `SNO1`, `SNO2`, `SNO3` et `SNO4`.
+Une partie commence avec 3 vies ; chaque niveau dure au plus 120 secondes. Les balles avancent toutes les 250 ms et les blocs temporaires changent d'état toutes les 3 secondes.
+
+## Utiliser le menu
+
+Lancer le jeu depuis la racine du projet, afin que les dossiers `levels/`, `saves/` et `data/` soient trouvés. Sous Linux/macOS, après compilation, le terminal peut être nettoyé avant le lancement avec :
+
+```sh
+clear && ./snoopy
+```
+
+Choisir ensuite une option avec la touche correspondante :
+
+| Touche | Action |
+|---|---|
+| `1` | Commencer une nouvelle partie au niveau 1 |
+| `2` | Charger une sauvegarde ; saisir son nom sans l’extension `.sav` |
+| `3` | Lancer directement un niveau avec son mot de passe |
+| `4` | Consulter les scores |
+| `5` | Afficher les règles |
+| `6` | Quitter le jeu |
+
+Pour sauvegarder une partie en cours, appuyer sur `S`, puis saisir un nom composé de lettres, chiffres, `_` ou `-`. La partie est enregistrée dans `saves/<nom>.sav` et le jeu revient au menu. Choisir ensuite `2` pour la reprendre.
+
+Les mots de passe des niveaux sont :
+
+| Niveau | Mot de passe |
+|---|---|
+| 1 | `SNO1` |
+| 2 | `SNO2` |
+| 3 | `SNO3` |
+| 4 | `SNO4` |
+
+Après avoir terminé un niveau, le jeu affiche le mot de passe du niveau suivant.
 
 ## Organisation des modules
 
@@ -59,7 +91,7 @@ Un fichier contient exactement 10 lignes de 20 chiffres, suivies éventuellement
 | 8 | balle (extraite au chargement) |
 | 9 | oiseau |
 
-Une directive de flèche suit la forme `F x y D`, avec coordonnées à base zéro et `D` égal à `U`, `D`, `L` ou `R`. Sans directive, le bloc flèche est orienté vers la droite. Le chargeur exige un Snoopy, une à deux balles, quatre oiseaux et un oiseau dans chacun des coins.
+Une balle peut être placée par une directive `B x y`, avec coordonnées à base zéro ; cette forme permet notamment de la placer sur une case contenant aussi un oiseau. Une directive de flèche suit la forme `F x y D`, avec coordonnées à base zéro et `D` égal à `U`, `D`, `L` ou `R`. Sans directive, le bloc flèche est orienté vers la droite. Le chargeur exige un Snoopy, une à deux balles, quatre oiseaux et un oiseau dans chacun des coins.
 
 ## Format des sauvegardes
 
