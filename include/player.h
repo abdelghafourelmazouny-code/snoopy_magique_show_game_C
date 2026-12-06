@@ -1,6 +1,8 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+/* Déplacement de Snoopy et interaction avec les cases du plateau. */
+
 #include "types.h"
 
 /**

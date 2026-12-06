@@ -1,6 +1,8 @@
 #ifndef SCORE_H
 #define SCORE_H
 
+/* Enregistrement et affichage des meilleurs scores. */
+
 /**
  * Ajoute un score au fichier des meilleurs scores.
  * Paramètres : nom du joueur IN, score IN.

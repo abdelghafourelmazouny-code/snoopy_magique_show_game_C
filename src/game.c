@@ -1,3 +1,4 @@
+/* Orchestration de la partie : entrées, horloges, collisions et progression. */
 #include "game.h"
 
 #include "ball.h"
@@ -14,10 +15,12 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Mémorise le dernier emplacement du joueur et des balles pour tester les croisements. */
 static void memoriser_positions(EtatPartie *e)
 {
     int i;
 
+    /* Ces positions précédentes servent à repérer deux trajectoires qui se croisent. */
     e->anciennePosJoueur = e->joueur.pos;
     for (i = 0; i < e->niveau.nbBalles; ++i) {
         e->anciennesPositionsBalles[i] = e->niveau.balles[i].pos;
@@ -25,10 +28,12 @@ static void memoriser_positions(EtatPartie *e)
     e->collisionHistoriqueValide = 1;
 }
 
+/* Réinitialise les horloges et l'état transitoire au début d'un niveau. */
 static void initialiser_horloges(EtatPartie *e)
 {
     uint64_t maintenant = console_temps_ms();
 
+    /* Chaque horloge repart de la même référence au début d'un niveau. */
     reinitialiser_affichage();
     e->dernierTickTimerMs = maintenant;
     e->dernierTickBalleMs = maintenant;
@@ -41,12 +46,14 @@ static void initialiser_horloges(EtatPartie *e)
     memoriser_positions(e);
 }
 
+/* Recharge le niveau après une vie perdue sans effacer le score ni les vies restantes. */
 static int recharger_apres_perte(EtatPartie *e)
 {
     int vies = e->joueur.vies;
     int score = e->joueur.score;
     uint64_t maintenant;
 
+    /* Le niveau repart de zéro, mais les vies et le score du joueur sont conservés. */
     if (reinitialiser_niveau(e->niveau.numero, &e->niveau, &e->joueur) == 0) {
         (void)fprintf(stderr, "Erreur: impossible de recharger le niveau %d.\n",
                       e->niveau.numero);
@@ -68,6 +75,7 @@ static int recharger_apres_perte(EtatPartie *e)
     return 1;
 }
 
+/* Demande un nom et ajoute le score obtenu à la fin de la partie. */
 static void enregistrer_score_final(EtatPartie *e)
 {
     char nom[64];
@@ -85,6 +93,7 @@ static void enregistrer_score_final(EtatPartie *e)
     }
 }
 
+/* Enregistre la partie courante et termine la boucle pour revenir au menu. */
 static int sauver_et_retour_menu(EtatPartie *e)
 {
     char nom[64];
@@ -107,6 +116,7 @@ static int sauver_et_retour_menu(EtatPartie *e)
     return 1;
 }
 
+/* Affiche le code permettant de reprendre directement au prochain niveau. */
 static void afficher_mot_de_passe_suivant(int numero)
 {
     char motDePasse[8];
@@ -123,8 +133,10 @@ static void afficher_mot_de_passe_suivant(int numero)
     }
 }
 
+/* Convertit un code de touche en direction de déplacement ou en touche ignorée. */
 static char direction_depuis_touche(int touche)
 {
+    /* Convertit les touches clavier en directions communes aux règles du jeu. */
     switch (touche) {
     case TOUCHE_HAUT: return 'U';
     case TOUCHE_BAS: return 'D';
@@ -138,6 +150,7 @@ static char direction_depuis_touche(int touche)
     }
 }
 
+/* Exécute la boucle de jeu jusqu'à une défaite, une victoire ou une sauvegarde. */
 int executer_partie(EtatPartie *e)
 {
     if (e == NULL || e->niveau.numero < 1 || e->niveau.numero > NB_NIVEAUX ||
@@ -152,6 +165,7 @@ int executer_partie(EtatPartie *e)
             char direction;
             int i;
 
+            /* Un tour met à jour le temps et les blocs avant de traiter la touche. */
             memoriser_positions(e);
             mettre_a_jour_timer(e, maintenant);
             mettre_a_jour_blocs(e, maintenant);
@@ -176,6 +190,7 @@ int executer_partie(EtatPartie *e)
                 }
             }
 
+            /* Les balles avancent sur leur propre cadence, indépendante du rendu. */
             if (e->enPause == 0) {
                 if (detecter_collision(e) != 0) {
                     e->viePerdue = 1;
@@ -203,6 +218,7 @@ int executer_partie(EtatPartie *e)
             if (e->tempsRestant <= 0) {
                 e->viePerdue = 1;
             }
+            /* Une collision ou un temps écoulé fait perdre une vie et recharge la carte. */
             if (e->viePerdue != 0) {
                 --e->joueur.vies;
                 if (e->joueur.vies <= 0) {
@@ -214,6 +230,7 @@ int executer_partie(EtatPartie *e)
                 }
                 continue;
             }
+            /* La récupération des quatre oiseaux déclenche le niveau suivant ou la fin. */
             if (niveau_resolu(&e->niveau, &e->joueur) != 0) {
                 e->joueur.score += e->tempsRestant * SCORE_PAR_SECONDE_RESTANTE;
                 if (e->niveau.numero == NB_NIVEAUX) {
@@ -254,11 +271,13 @@ int executer_partie(EtatPartie *e)
     return 1;
 }
 
+/* Initialise les valeurs d'une nouvelle partie et charge son premier niveau. */
 int demarrer_nouvelle_partie(EtatPartie *e)
 {
     if (e == NULL) {
         return 0;
     }
+    /* Une nouvelle partie ne réutilise aucun état d'une partie précédente. */
     memset(e, 0, sizeof(*e));
     e->joueur.vies = VIES_INITIAL;
     e->joueur.score = 0;

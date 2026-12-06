@@ -1,16 +1,20 @@
+/* Conversion des commandes clavier et application des règles de déplacement. */
 #include "player.h"
 
 #include "blocks.h"
 
+/* Vérifie que les coordonnées restent dans les limites du plateau. */
 static int est_dans_plateau(int x, int y)
 {
     return x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES;
 }
 
+/* Traduit la touche en déplacement x/y et en direction mémorisée par le joueur. */
 static void direction_touche(char touche, int *dx, int *dy, int *direction)
 {
     *dx = 0;
     *dy = 0;
+    /* Les lettres U/D/L/R et I/K/J/L aboutissent aux mêmes déplacements. */
     switch (touche) {
     case 'U': case 'i': case 'I':
         *dy = -1;
@@ -34,6 +38,7 @@ static void direction_touche(char touche, int *dx, int *dy, int *direction)
     }
 }
 
+/* Déplace Snoopy ou applique l'effet de la case qu'il tente de rejoindre. */
 void deplacer_snoopy(EtatPartie *e, char touche)
 {
     int dx;
@@ -57,6 +62,7 @@ void deplacer_snoopy(EtatPartie *e, char touche)
         return;
     }
     type = e->niveau.plateau[y][x];
+    /* Les blocs solides bloquent le joueur ; les pièges, eux, lui font perdre une vie. */
     if (type == BLOC_INVINCIBLE || type == BLOC_CASSABLE) {
         return;
     }
@@ -85,8 +91,10 @@ void deplacer_snoopy(EtatPartie *e, char touche)
     }
 }
 
+/* Casse le bloc cassable situé devant Snoopy, dans sa direction actuelle. */
 int casser_bloc(EtatPartie *e)
 {
+    /* L'ordre des tableaux correspond aux valeurs DIR_HAUT à DIR_DROITE. */
     static const int dx[4] = {0, 0, -1, 1};
     static const int dy[4] = {-1, 1, 0, 0};
     int direction;

@@ -1,3 +1,4 @@
+/* Tests sans interface graphique des règles principales du jeu. */
 #include "ball.h"
 #include "blocks.h"
 #include "level.h"
@@ -10,8 +11,10 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Vérifie le chargement, le contenu et les placements de tous les niveaux. */
 static void tester_chargement_niveaux(void)
 {
+    /* Vérifie les quatre cartes, leurs oiseaux et les positions initiales des balles. */
     int numero;
 
     for (numero = 1; numero <= NB_NIVEAUX; ++numero) {
@@ -34,8 +37,10 @@ static void tester_chargement_niveaux(void)
     }
 }
 
+/* Vérifie les limites de poussée et le glissement automatique des blocs fléchés. */
 static void tester_poussee_et_glissement(void)
 {
+    /* Une poussée valide est permise, mais le même sens ne peut pas être répété. */
     Niveau niveau = {0};
     Position bloc = {2, 2};
 
@@ -63,8 +68,10 @@ static void tester_poussee_et_glissement(void)
     assert(pousser_bloc(&niveau, bloc, 1, 0) == 0);
 }
 
+/* Vérifie un rebond, une collision par croisement et l'arrêt du temps en pause. */
 static void tester_balle_et_pause(void)
 {
+    /* Contrôle le rebond, le croisement des trajectoires et le temps mis en pause. */
     Niveau niveau = {0};
     Balle balle = {{0, 0}, -1, -1};
     EtatPartie etat = {0};
@@ -94,8 +101,10 @@ static void tester_balle_et_pause(void)
     assert(etat.tempsRestant == 118);
 }
 
+/* Vérifie les déplacements libres et la pénalité associée à un piège. */
 static void tester_deplacement_joueur(void)
 {
+    /* Le joueur avance sur une case libre, mais un piège lui fait perdre une vie. */
     EtatPartie etat = {0};
 
     etat.enCours = 1;
@@ -111,8 +120,10 @@ static void tester_deplacement_joueur(void)
     assert(etat.viePerdue == 1);
 }
 
+/* Vérifie les codes de niveau et les cas valides et invalides de sauvegarde. */
 static void tester_mot_de_passe_et_sauvegarde(void)
 {
+    /* Vérifie les codes, le rejet des sauvegardes invalides et le cycle sauvegarde/charge. */
     EtatPartie source = {0};
     EtatPartie charge = {0};
     char mot[8];
@@ -147,8 +158,10 @@ static void tester_mot_de_passe_et_sauvegarde(void)
     assert(remove("saves/test_core.sav") == 0);
 }
 
+/* Lance tous les groupes de tests puis signale leur réussite. */
 int main(void)
 {
+    /* Chaque groupe reste isolé pour faciliter le repérage d'une régression. */
     tester_chargement_niveaux();
     tester_poussee_et_glissement();
     tester_balle_et_pause();

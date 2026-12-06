@@ -1,6 +1,8 @@
 #ifndef TIMER_H
 #define TIMER_H
 
+/* Compte à rebours et gestion de la pause. */
+
 #include "types.h"
 
 /**

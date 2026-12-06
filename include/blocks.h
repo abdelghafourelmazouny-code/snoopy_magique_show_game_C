@@ -1,6 +1,8 @@
 #ifndef BLOCKS_H
 #define BLOCKS_H
 
+/* Règles des blocs poussables, fléchés et temporaires. */
+
 #include "types.h"
 
 /**

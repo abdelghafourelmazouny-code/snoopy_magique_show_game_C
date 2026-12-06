@@ -1,3 +1,4 @@
+/* Persistance des parties dans un format texte versionné et vérifié au chargement. */
 #include "save.h"
 
 #include "console.h"
@@ -6,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Valide un nom de sauvegarde avant de le concaténer à un chemin. */
 static int nom_fichier_valide(const char *nom)
 {
     size_t i;
@@ -13,6 +15,7 @@ static int nom_fichier_valide(const char *nom)
     if (nom == NULL || nom[0] == '\0' || strlen(nom) > 32U) {
         return 0;
     }
+    /* Refuse les séparateurs de chemin afin de garder les fichiers dans saves/. */
     for (i = 0U; nom[i] != '\0'; ++i) {
         if (!isalnum((unsigned char)nom[i]) && nom[i] != '_' && nom[i] != '-') {
             return 0;
@@ -21,6 +24,7 @@ static int nom_fichier_valide(const char *nom)
     return 1;
 }
 
+/* Construit saves/<nom>.sav uniquement si le nom et le buffer sont valides. */
 static int construire_chemin(const char *nom, char *chemin, size_t taille)
 {
     int longueur;
@@ -32,6 +36,7 @@ static int construire_chemin(const char *nom, char *chemin, size_t taille)
     return longueur >= 0 && (size_t)longueur < taille;
 }
 
+/* Écrit les données nécessaires pour reprendre la partie au même état. */
 int sauvegarder_partie(const EtatPartie *e, const char *nom)
 {
     char chemin[64];
@@ -45,6 +50,7 @@ int sauvegarder_partie(const EtatPartie *e, const char *nom)
     if (flux == NULL) {
         return 0;
     }
+    /* Les étiquettes rendent les différentes sections identifiables à la lecture. */
     if (fprintf(flux, "SNOOPY_SAVE 1\nLEVEL %d\n",
                 e->niveau.numero) < 0 ||
         fprintf(flux, "PLAYER %d %d %d %d %d %d %d\n",
@@ -71,6 +77,7 @@ int sauvegarder_partie(const EtatPartie *e, const char *nom)
             return 0;
         }
     }
+    /* Les tableaux auxiliaires conservent l'orientation et l'historique des blocs. */
     if (fputs("ARROWS\n", flux) == EOF) {
         (void)fclose(flux);
         return 0;
@@ -139,6 +146,7 @@ int sauvegarder_partie(const EtatPartie *e, const char *nom)
     return 1;
 }
 
+/* Lit et compare l'étiquette attendue dans le fichier de sauvegarde. */
 static int lire_tag(FILE *flux, const char *attendu)
 {
     char tag[32];
@@ -146,6 +154,7 @@ static int lire_tag(FILE *flux, const char *attendu)
     return fscanf(flux, "%31s", tag) == 1 && strcmp(tag, attendu) == 0;
 }
 
+/* Lit une ligne de 20 chiffres et la convertit en cases de la matrice. */
 static int lire_ligne_matrice(FILE *flux, int *ligne)
 {
     char texte[NB_COLONNES + 1];
@@ -167,6 +176,7 @@ static int lire_ligne_matrice(FILE *flux, int *ligne)
     return 1;
 }
 
+/* Décode une ligne hexadécimale en masques de directions déjà poussées. */
 static int lire_ligne_poussee(FILE *flux, unsigned char *ligne)
 {
     char texte[NB_COLONNES + 1];
@@ -182,11 +192,13 @@ static int lire_ligne_poussee(FILE *flux, unsigned char *ligne)
         if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'F'))) {
             return 0;
         }
+        /* Un chiffre hexadécimal stocke les quatre directions déjà utilisées. */
         ligne[x] = (unsigned char)(c <= '9' ? c - '0' : c - 'A' + 10);
     }
     return 1;
 }
 
+/* Charge une sauvegarde entière et ne modifie l'état actif qu'après validation. */
 int charger_partie(EtatPartie *e, const char *nom)
 {
     char chemin[64];
@@ -204,6 +216,7 @@ int charger_partie(EtatPartie *e, const char *nom)
     if (flux == NULL) {
         return 0;
     }
+    /* Toutes les données sont validées dans charge avant de remplacer l'état actif. */
     memset(&charge, 0, sizeof(charge));
     if (fscanf(flux, "%31s %d", signature, &version) != 2 ||
         strcmp(signature, "SNOOPY_SAVE") != 0 || version != 1 ||
@@ -309,6 +322,7 @@ int charger_partie(EtatPartie *e, const char *nom)
         }
     }
     {
+        /* Le nombre de cases oiseaux et la position du joueur doivent être cohérents. */
         int valide = lire_tag(flux, "END") != 0 &&
                      charge.joueur.pos.x >= 0 &&
                      charge.joueur.pos.x < NB_COLONNES &&

@@ -1,6 +1,8 @@
 #ifndef SAVE_H
 #define SAVE_H
 
+/* Écriture et lecture des sauvegardes de partie. */
+
 #include "types.h"
 
 /**

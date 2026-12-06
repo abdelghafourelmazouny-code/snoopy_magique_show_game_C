@@ -1,4 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
+/* Adaptation des entrées, couleurs et commandes d'écran à chaque système. */
 #include "console.h"
 
 #include <stdio.h>
@@ -23,6 +24,7 @@ static int terminalModifie;
 
 static int terminalPret;
 
+/* Prépare l'entrée clavier sans ligne sous POSIX ou configure la console Windows. */
 int console_initialiser(void)
 {
 #ifdef _WIN32
@@ -40,6 +42,7 @@ int console_initialiser(void)
     SetConsoleOutputCP(850);
     terminalPret = 1;
 #else
+    /* Le mode sans ligne permet de lire les touches sans attendre Entrée. */
     if (isatty(STDIN_FILENO) != 0 && tcgetattr(STDIN_FILENO, &terminalInitial) == 0) {
         struct termios modeBrut = terminalInitial;
 
@@ -55,7 +58,7 @@ int console_initialiser(void)
 #endif
     return 1;
 }
-
+/* Restaure les paramètres de terminal enregistrés à l'initialisation. */
 void console_fermer(void)
 {
 #ifndef _WIN32
@@ -72,6 +75,7 @@ void console_fermer(void)
 }
 
 #ifndef _WIN32
+/* Attend brièvement la suite d'une séquence ANSI, utilisée par les flèches. */
 static int caractere_disponible(int attenteUs)
 {
     fd_set lecteurs;
@@ -85,6 +89,7 @@ static int caractere_disponible(int attenteUs)
 }
 #endif
 
+/* Retourne immédiatement la touche disponible, ou zéro si le clavier est inactif. */
 int console_lire_touche(void)
 {
     if (terminalPret == 0) {
@@ -123,6 +128,7 @@ int console_lire_touche(void)
     {
         unsigned char caractere;
 
+        /* Les flèches arrivent sous forme de séquences d'échappement ESC [ lettre. */
         if (read(STDIN_FILENO, &caractere, 1) != 1) {
             return 0;
         }
@@ -147,17 +153,20 @@ int console_lire_touche(void)
 #endif
 }
 
+/* Lit une ligne en mode texte puis réactive la lecture directe des touches. */
 int console_lire_ligne(char *buffer, size_t taille)
 {
     if (buffer == NULL || taille == 0U) {
         return 0;
     }
 #ifndef _WIN32
+    /* Les saisies de texte utilisent le mode normal avec écho et validation par Entrée. */
     if (terminalModifie != 0) {
         (void)tcsetattr(STDIN_FILENO, TCSANOW, &terminalInitial);
         terminalModifie = 0;
     }
 #endif
+
     if (fgets(buffer, (int)taille, stdin) == NULL) {
         buffer[0] = '\0';
         (void)console_initialiser();
@@ -168,6 +177,7 @@ int console_lire_ligne(char *buffer, size_t taille)
     return 1;
 }
 
+/* Efface l'écran avec l'API Windows ou la séquence ANSI du terminal. */
 void console_effacer(void)
 {
 #ifdef _WIN32
@@ -183,11 +193,13 @@ void console_effacer(void)
         (void)SetConsoleCursorPosition(sortieConsole, origine);
     }
 #else
+    /* Les terminaux compatibles ANSI interprètent cette séquence comme un effacement. */
     (void)fputs("\033[2J\033[H", stdout);
 #endif
     (void)fflush(stdout);
 }
 
+/* Déplace le curseur à la colonne x et à la ligne y, à partir de zéro. */
 void console_positionner(int x, int y)
 {
 #ifdef _WIN32
@@ -201,14 +213,17 @@ void console_positionner(int x, int y)
 #endif
 }
 
+/* Applique l'une des huit couleurs standard du terminal. */
 void console_couleur(int couleur)
 {
     static const int couleursAnsi[8] = {30, 31, 32, 33, 34, 35, 36, 37};
+
     int index = couleur;
 
     if (index < 0 || index > 7) {
         index = 7;
     }
+
 #ifdef _WIN32
     {
         static const WORD couleursWindows[8] = {
@@ -224,6 +239,7 @@ void console_couleur(int couleur)
 #endif
 }
 
+/* Attend la durée demandée sans occuper la boucle avec une attente active. */
 void console_pause_ms(unsigned int ms)
 {
 #ifdef _WIN32
@@ -237,6 +253,7 @@ void console_pause_ms(unsigned int ms)
 #endif
 }
 
+/* Lit une horloge monotone et convertit son résultat en millisecondes. */
 uint64_t console_temps_ms(void)
 {
 #ifdef _WIN32
@@ -244,6 +261,7 @@ uint64_t console_temps_ms(void)
 #else
     struct timespec maintenant;
 
+    /* Une horloge monotone ne recule pas si l'heure système est modifiée. */
     if (clock_gettime(CLOCK_MONOTONIC, &maintenant) != 0) {
         perror("clock_gettime");
         return 0U;

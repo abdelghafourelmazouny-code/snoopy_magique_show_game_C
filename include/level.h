@@ -1,6 +1,8 @@
 #ifndef LEVEL_H
 #define LEVEL_H
 
+/* Chargement des cartes et gestion de leur progression. */
+
 #include "types.h"
 
 /**

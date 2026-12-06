@@ -1,6 +1,8 @@
 #ifndef MENU_H
 #define MENU_H
 
+/* Affichage du menu principal et lecture du choix du joueur. */
+
 #include "types.h"
 
 /**

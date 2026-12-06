@@ -1,13 +1,16 @@
+/* Lecture des cartes texte, validation et placement du joueur. */
 #include "level.h"
 
 #include <stdio.h>
 #include <string.h>
 
+/* Vérifie les coordonnées avant tout accès à la matrice du plateau. */
 static int est_dans_plateau(int x, int y)
 {
     return x >= 0 && x < NB_COLONNES && y >= 0 && y < NB_LIGNES;
 }
 
+/* Ajoute une balle et choisit son sens initial selon son ordre dans la carte. */
 static int ajouter_balle(Niveau *n, int x, int y)
 {
     Balle *balle;
@@ -24,6 +27,7 @@ static int ajouter_balle(Niveau *n, int x, int y)
     return 1;
 }
 
+/* Construit le chemin d'accès au fichier du niveau demandé. */
 int chemin_niveau(int numero, char *buffer, size_t taille)
 {
     int longueur;
@@ -35,6 +39,7 @@ int chemin_niveau(int numero, char *buffer, size_t taille)
     return longueur >= 0 && (size_t)longueur < taille;
 }
 
+/* Lit la grille et ses directives, puis refuse la carte si une règle n'est pas respectée. */
 int charger_niveau(const char *fichier, Niveau *n)
 {
     FILE *flux;
@@ -52,6 +57,8 @@ int charger_niveau(const char *fichier, Niveau *n)
     if (flux == NULL) {
         return 0;
     }
+    /* Le chargement se fait dans une copie temporaire : une carte invalide ne
+       laisse pas le niveau fourni par l'appelant dans un état partiel. */
     memset(&charge, 0, sizeof(charge));
     for (y = 0; y < NB_LIGNES; ++y) {
         int x;
@@ -73,6 +80,8 @@ int charger_niveau(const char *fichier, Niveau *n)
         if (longueur == 0U) {
             continue;
         }
+        /* Une ligne numérique appartient à la grille ; les autres lignes sont
+           des directives comme B (balle) ou F (orientation d'une flèche). */
         for (i = 0; i < longueur; ++i) {
             if (ligne[i] < '0' || ligne[i] > '9') {
                 estLignePlateau = 0;
@@ -127,6 +136,7 @@ int charger_niveau(const char *fichier, Niveau *n)
                 return 0;
             }
             if (type == 'B') {
+                /* Une directive permet de placer une balle sur un oiseau. */
                 if (sscanf(ligne, "B %d %d %c", &x, &yMeta, &surplus) != 2 ||
                     !est_dans_plateau(x, yMeta) ||
                     ajouter_balle(&charge, x, yMeta) == 0) {
@@ -176,6 +186,7 @@ int charger_niveau(const char *fichier, Niveau *n)
     return 1;
 }
 
+/* Recharge une carte et replace le joueur à son départ sans toucher à ses vies ni son score. */
 int reinitialiser_niveau(int numero, Niveau *n, Joueur *j)
 {
     char chemin[64];
@@ -184,6 +195,7 @@ int reinitialiser_niveau(int numero, Niveau *n, Joueur *j)
         charger_niveau(chemin, n) == 0) {
         return 0;
     }
+    /* Seuls les champs de partie du joueur sont réinitialisés ici ; vies et score restent intacts. */
     n->numero = numero;
     j->pos = n->departJoueur;
     j->oiseauxRecuperes = 0;
@@ -192,6 +204,7 @@ int reinitialiser_niveau(int numero, Niveau *n, Joueur *j)
     return 1;
 }
 
+/* Indique si les quatre oiseaux ont été ramassés et si le niveau est terminé. */
 int niveau_resolu(const Niveau *n, const Joueur *j)
 {
     return n != NULL && j != NULL && n->oiseauxRestants == 0 &&

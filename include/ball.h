@@ -1,6 +1,8 @@
 #ifndef BALL_H
 #define BALL_H
 
+/* Déplacements des balles et détection des collisions avec Snoopy. */
+
 #include "types.h"
 
 /**

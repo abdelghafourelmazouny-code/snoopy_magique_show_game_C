@@ -1,6 +1,8 @@
 #ifndef GAME_H
 #define GAME_H
 
+/* Démarrage d'une partie et exécution de sa boucle principale. */
+
 #include "types.h"
 
 /**

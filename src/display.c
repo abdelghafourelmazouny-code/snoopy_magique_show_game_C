@@ -1,3 +1,4 @@
+/* Rendu du plateau dans le terminal, avec un cache pour limiter les écritures. */
 #include "display.h"
 
 #include "console.h"
@@ -10,11 +11,13 @@ static int niveauAffiche = -1;
 static int affichageInitialise;
 /* Ce cache persistant permet de ne redessiner que les cases modifiees. */
 
+/* Compare deux coordonnées du plateau. */
 static int meme_position(Position a, Position b)
 {
     return a.x == b.x && a.y == b.y;
 }
 
+/* Traduit le type de case en symbole visible, y compris l'orientation des flèches. */
 static char caractere_case(const Niveau *n, int x, int y)
 {
     int type = n->plateau[y][x];
@@ -37,6 +40,7 @@ static char caractere_case(const Niveau *n, int x, int y)
     }
 }
 
+/* Associe la couleur du terminal au type d'obstacle. */
 static int couleur_case(int type)
 {
     switch (type) {
@@ -51,6 +55,7 @@ static int couleur_case(int type)
     }
 }
 
+/* Oublie les anciennes cases dessinées après un changement d'écran ou de niveau. */
 void reinitialiser_affichage(void)
 {
     (void)memset(casesAffichees, 0, sizeof(casesAffichees));
@@ -58,6 +63,7 @@ void reinitialiser_affichage(void)
     affichageInitialise = 0;
 }
 
+/* Met à jour le statut et les seules cases dont le symbole a changé. */
 void afficher_plateau(const Niveau *n, const Joueur *j, int tempsRestant)
 {
     char statut[128];
@@ -93,6 +99,7 @@ void afficher_plateau(const Niveau *n, const Joueur *j, int tempsRestant)
             if (type == BLOC_TEMPORAIRE && n->blocsTemporairesVisibles == 0) {
                 affichage = AFF_VIDE;
             }
+            /* Le joueur puis les balles recouvrent visuellement la case sous eux. */
             if (meme_position(j->pos, pos) != 0) {
                 affichage = AFF_SNOOPY;
                 couleur = COULEUR_SNOOPY;
@@ -120,6 +127,7 @@ void afficher_plateau(const Niveau *n, const Joueur *j, int tempsRestant)
     (void)fflush(stdout);
 }
 
+/* Présente les règles puis attend une touche pour retourner au menu. */
 void afficher_regles(void)
 {
     console_effacer();
@@ -138,6 +146,7 @@ void afficher_regles(void)
     }
 }
 
+/* Présente l'écran de défaite puis attend une touche avant le retour au menu. */
 void afficher_game_over(void)
 {
     console_effacer();

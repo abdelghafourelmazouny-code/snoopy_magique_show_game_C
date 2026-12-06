@@ -1,3 +1,4 @@
+/* Lecture, tri et enregistrement des meilleurs scores. */
 #include "score.h"
 
 #include "console.h"
@@ -10,11 +11,13 @@
 #define MAX_SCORES 128
 #define TAILLE_NOM 32
 
+/* Une entrée associe un nom de joueur à son nombre de points. */
 typedef struct {
     char nom[TAILLE_NOM];
     int score;
 } EntreeScore;
 
+/* Accepte uniquement les noms sûrs et assez courts pour le fichier de scores. */
 static int nom_valide(const char *nom)
 {
     size_t i;
@@ -30,11 +33,13 @@ static int nom_valide(const char *nom)
     return 1;
 }
 
+/* Compare deux entrées pour classer le score le plus élevé en premier. */
 static int comparer_scores(const void *gauche, const void *droite)
 {
     const EntreeScore *a = (const EntreeScore *)gauche;
     const EntreeScore *b = (const EntreeScore *)droite;
 
+    /* qsort place d'abord les scores les plus élevés, puis trie les égalités par nom. */
     if (a->score < b->score) {
         return 1;
     }
@@ -44,6 +49,7 @@ static int comparer_scores(const void *gauche, const void *droite)
     return strcmp(a->nom, b->nom);
 }
 
+/* Lit les entrées valides du fichier, jusqu'à la limite prévue en mémoire. */
 static size_t charger_scores(EntreeScore scores[MAX_SCORES])
 {
     FILE *flux = fopen("data/scores.txt", "r");
@@ -52,6 +58,7 @@ static size_t charger_scores(EntreeScore scores[MAX_SCORES])
     if (flux == NULL) {
         return 0U;
     }
+    /* Les lignes du fichier suivent le format nom|score. */
     while (nombre < MAX_SCORES) {
         char nom[TAILLE_NOM];
         int score;
@@ -69,6 +76,7 @@ static size_t charger_scores(EntreeScore scores[MAX_SCORES])
     return nombre;
 }
 
+/* Ajoute un résultat, trie les entrées et réécrit le fichier de scores. */
 int enregistrer_score(const char *nom, int score)
 {
     EntreeScore scores[MAX_SCORES];
@@ -78,6 +86,7 @@ int enregistrer_score(const char *nom, int score)
     if (nom_valide(nom) == 0 || score < 0) {
         return 0;
     }
+    /* Le nouveau résultat est ajouté, trié, puis le fichier est réécrit. */
     nombre = charger_scores(scores);
     if (nombre >= MAX_SCORES) {
         --nombre;
@@ -104,6 +113,7 @@ int enregistrer_score(const char *nom, int score)
     return fclose(flux) == 0;
 }
 
+/* Affiche les dix meilleurs résultats et attend le retour du joueur. */
 void afficher_scores(void)
 {
     EntreeScore scores[MAX_SCORES];

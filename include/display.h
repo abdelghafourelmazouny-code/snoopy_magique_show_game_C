@@ -1,6 +1,8 @@
 #ifndef DISPLAY_H
 #define DISPLAY_H
 
+/* Caractères, couleurs et fonctions d'affichage du jeu. */
+
 #include "types.h"
 
 #define AFF_VIDE ' '

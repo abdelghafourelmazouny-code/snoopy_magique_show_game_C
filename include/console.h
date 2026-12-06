@@ -1,9 +1,12 @@
 #ifndef CONSOLE_H
 #define CONSOLE_H
 
+/* Interface portable pour les entrées clavier et le terminal. */
+
 #include <stddef.h>
 #include <stdint.h>
 
+/* Codes internes distincts des caractères ordinaires lus au clavier. */
 #define TOUCHE_HAUT 1001
 #define TOUCHE_BAS 1002
 #define TOUCHE_GAUCHE 1003

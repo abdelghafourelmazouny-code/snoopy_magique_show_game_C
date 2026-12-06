@@ -1,6 +1,8 @@
 #ifndef PASSWORD_H
 #define PASSWORD_H
 
+/* Conversion entre les mots de passe et les numéros de niveau. */
+
 #include <stddef.h>
 
 /**

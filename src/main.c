@@ -1,3 +1,4 @@
+/* Point d'entrée : initialise le terminal puis distribue les choix du menu. */
 #include "console.h"
 #include "game.h"
 #include "level.h"
@@ -10,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Demande un nom de sauvegarde, charge l'état et lance la partie reprise. */
 static void charger_et_jouer(void)
 {
     EtatPartie etat;
@@ -22,6 +24,7 @@ static void charger_et_jouer(void)
         (void)fprintf(stderr, "Erreur: lecture du nom impossible.\n");
         return;
     }
+    /* Le chargeur remplit un état complet avant de démarrer la boucle de jeu. */
     memset(&etat, 0, sizeof(etat));
     if (charger_partie(&etat, nom) == 0) {
         (void)fprintf(stderr, "Erreur: sauvegarde absente, invalide ou corrompue.\n");
@@ -34,6 +37,7 @@ static void charger_et_jouer(void)
     }
 }
 
+/* Convertit le mot de passe saisi en niveau puis démarre ce niveau. */
 static void lancer_par_mot_de_passe(void)
 {
     EtatPartie etat;
@@ -47,6 +51,7 @@ static void lancer_par_mot_de_passe(void)
         (void)fprintf(stderr, "Erreur: lecture du mot de passe impossible.\n");
         return;
     }
+    /* Un code invalide ramène au menu sans lancer de niveau. */
     numero = niveau_depuis_mot_de_passe(motDePasse);
     if (numero == 0) {
         (void)puts("Mot de passe invalide.");
@@ -68,6 +73,7 @@ static void lancer_par_mot_de_passe(void)
     }
 }
 
+/* Initialise le terminal et distribue chaque option au module correspondant. */
 int main(void)
 {
     int choix;
@@ -76,6 +82,7 @@ int main(void)
         (void)fprintf(stderr, "Erreur: impossible d'initialiser la console.\n");
         return 1;
     }
+    /* Chaque retour au menu permet de démarrer, reprendre ou quitter une partie. */
     while ((choix = afficher_menu()) != MENU_QUITTER) {
         switch (choix) {
         case MENU_NOUVELLE_PARTIE: {
